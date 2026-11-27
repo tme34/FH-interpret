@@ -601,36 +601,30 @@ server <- function(input, output, session) {
     }
     
     
+
     #If else conditional struktur til at definere korrekt string ud fra s1 og s2 scores.
-    if (is.na(s1) & is.na(s3)) {
-      if (is.na(s2)) {
-        functional_statement <- ""
-      } else {
-        if (s2 > 0.5) {
-          functional_statement <- "Functional studies have demonstrated an effect of the variant on LDLR cell-surface abundance. (PMID: <a href='https://www.science.org/doi/10.1126/science.ady7186#supplementary-materials' target='_blank'>41166440</a>)."
-        } else {
-          functional_statement <- "Functional studies have not demonstrated an effect of the variant on LDLR cell-surface abundance. (PMID: <a href='https://www.science.org/doi/10.1126/science.ady7186#supplementary-materials' target='_blank'>41166440</a>)."
-        }
-      }
+    pmid_link <- "(PMID: <a href='https://www.science.org/doi/10.1126/science.ady7186#supplementary-materials' target='_blank'>41166440</a>)."
+    uptake_eff <- isTRUE(s1 < 0.5) | isTRUE(s3 < 0.5)
+    abund_eff  <- isTRUE(s2 < 0.5)
+    has_uptake <- !is.na(s1) | !is.na(s3)
+    has_abund  <- !is.na(s2)
+    
+    if (!has_uptake & !has_abund) {
+      functional_statement <- ""
+    } else if (uptake_eff & abund_eff) {
+      functional_statement <- paste("Functional studies have demonstrated an effect of the variant on LDL uptake and on LDLR cell-surface abundance", pmid_link)
+    } else if (uptake_eff) {
+      functional_statement <- paste("Functional studies have demonstrated an effect of the variant on LDL uptake", pmid_link)
+    } else if (abund_eff) {
+      functional_statement <- paste("Functional studies have demonstrated an effect of the variant on LDLR cell-surface abundance", pmid_link)
+    } else if (has_uptake & has_abund) {
+      functional_statement <- paste("Functional studies have not demonstrated an effect of the variant on LDL uptake or LDLR cell-surface abundance", pmid_link)
+    } else if (has_uptake) {
+      functional_statement <- paste("Functional studies have not demonstrated an effect of the variant on LDL uptake", pmid_link)
     } else {
-      if (s1 < 0.5 & is.na(s2)| isTRUE(s3 < 0.5) & is.na(s2)) {
-        functional_statement <- "Functional studies have demonstrated an effect of the variant on LDL uptake (PMID: <a href='https://www.science.org/doi/10.1126/science.ady7186#supplementary-materials' target='_blank'>41166440</a>)."
-      } else if (s1 > 0.5 & is.na(s2) | isTRUE(s3 > 0.5) & is.na(s2))  {
-        functional_statement <- "Functional studies have not demonstrated an effect of the variant on LDL uptake (PMID: <a href='https://www.science.org/doi/10.1126/science.ady7186#supplementary-materials' target='_blank'>41166440</a>)."
-      } else if (!is.na(s1) & !is.na(s2) | !is.na(s3) & !is.na(s2) ) {
-        functional_statement <- if (s1 < 0.5 & s2 < 0.5 & !is.na(s1) & !is.na(s2) | s3 < 0.5 & s2 < 0.5 & !is.na(s3) & !is.na(s2)) { 
-          "Functional studies have demonstrated an effect of the variant on LDL uptake and on LDLR cell-surface abundance (PMID: <a href='https://www.science.org/doi/10.1126/science.ady7186#supplementary-materials' target='_blank'>41166440</a>)."
-        } else if (s1 > 0.5 & s2 > 0.5 & !is.na(s1) & !is.na(s2) | s3 > 0.5 & s2 > 0.5 & !is.na(s3) & !is.na(s2)) {
-          "Functional studies have not demonstrated an effect of the variant on LDL uptake or LDLR cell-surface abundance (PMID: <a href='https://www.science.org/doi/10.1126/science.ady7186#supplementary-materials' target='_blank'>41166440</a>)."
-        } else if (s1 < 0.5 & s2 > 0.5 & !is.na(s1) & !is.na(s2) | s3 < 0.5 & s2 > 0.5 & !is.na(s3) & !is.na(s2)) {
-          "Functional studies have demonstrated an effect of the variant on LDL uptake (PMID: <a href='https://www.science.org/doi/10.1126/science.ady7186#supplementary-materials' target='_blank'>41166440</a>)."
-        } else if (s1 > 0.5 & s2 < 0.5 & !is.na(s1) & !is.na(s2) | s3 > 0.5 & s2 < 0.5 & !is.na(s3) & !is.na(s2)) {
-          "Functional studies have demonstrated an effect of the variant on LDLR cell-surface abundance (PMID: <a href='https://www.science.org/doi/10.1126/science.ady7186#supplementary-materials' target='_blank'>41166440</a>)."
-        } else {
-          ""
-        }
-      }
+      functional_statement <- paste("Functional studies have not demonstrated an effect of the variant on LDLR cell-surface abundance", pmid_link)
     }
+
     #PMID logic
     if (is.na(df$Ref_URL_5[df$alph_variant==variant & !is.na(df$alph_variant==variant)])) {
       if (is.na(df$Ref_URL_4[df$alph_variant==variant & !is.na(df$alph_variant==variant)])) {
